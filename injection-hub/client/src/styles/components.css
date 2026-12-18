@@ -1,0 +1,9 @@
+.site-nav { background: var(--white); border-bottom: 3px solid var(--signal); }
+.site-nav .nav-link.active { color: var(--mould-blue); font-weight: 600; }
+.brand-mark { font-weight: 700; color: var(--ink); }
+.btn-mould { background: var(--mould-blue); color: var(--white); border-radius: var(--radius); }
+.btn-mould:hover { background: #094a84; color: var(--white); }
+.machine-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); height: 100%; }
+.machine-card .spec { color: var(--steel); font-size: 0.9rem; }
+.machine-tag { border-left: 4px solid var(--signal); padding-left: .5rem; font-size: .85rem; }
+.site-footer { background: var(--ink); color: #c9d2d8; padding: 1.5rem 0; }

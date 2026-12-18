@@ -1,0 +1,17 @@
+/* Design tokens: change colours and fonts here only */
+:root {
+  --ink: #17242d;
+  --steel: #5b6b76;
+  --paper: #f2f4f5;
+  --white: #ffffff;
+  --mould-blue: #0b5fa5;
+  --signal: #e8a317;
+  --line: #d5dbdf;
+  --radius: 6px;
+  --font-body: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--paper);
+}
