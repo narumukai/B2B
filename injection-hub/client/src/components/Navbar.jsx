@@ -2,9 +2,10 @@ import { NavLink, Link } from "react-router-dom";
 
 const links = [
   { to: "/", label: "Home" },
-  { to: "/machines", label: "Selling Machines" },
+  { to: "/machines", label: "Machines" },
+  { to: "/sell", label: "Sell your machine" },
   { to: "/services", label: "Services" },
-  { to: "/about", label: "About" }
+  { to: "/about", label: "About" },
 ];
 
 export default function Navbar() {
@@ -18,9 +19,11 @@ export default function Navbar() {
         </button>
         <div className="collapse navbar-collapse" id="mainNav">
           <ul className="navbar-nav ms-auto">
-            {links.map(l => (
+            {links.map((l) => (
               <li className="nav-item" key={l.to}>
-                <NavLink end={l.to === "/"} className="nav-link" to={l.to}>{l.label}</NavLink>
+                <NavLink end={l.to === "/"} className="nav-link" to={l.to}>
+                  {l.label}
+                </NavLink>
               </li>
             ))}
           </ul>

@@ -1,10 +1,13 @@
 import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar.jsx";
 import Footer from "./components/Footer.jsx";
+import RequireAuth from "./components/RequireAuth.jsx";
 import Home from "./pages/Home.jsx";
 import About from "./pages/About.jsx";
 import Services from "./pages/Services.jsx";
 import Machines from "./pages/Machines.jsx";
+import SellMachine from "./pages/SellMachine.jsx";
+import PhoneVerify from "./pages/PhoneVerify.jsx";
 
 export default function App() {
   return (
@@ -14,6 +17,15 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/machines" element={<Machines />} />
+          <Route path="/verify" element={<PhoneVerify />} />
+          <Route
+            path="/sell"
+            element={
+              <RequireAuth>
+                <SellMachine />
+              </RequireAuth>
+            }
+          />
           <Route path="/services" element={<Services />} />
           <Route path="/about" element={<About />} />
         </Routes>
