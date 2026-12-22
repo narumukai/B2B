@@ -27,6 +27,7 @@ export default function SellMachine() {
   const [inputKey, setInputKey] = useState(0);
   const [msg, setMsg] = useState({ type: "", text: "" });
   const [loading, setLoading] = useState(false);
+  const [progress, setProgress] = useState(0);
 
   const parsed = useMemo(() => parseSpecs(text), [text]);
   const rows = Object.entries(parsed.specs);
@@ -59,7 +60,8 @@ export default function SellMachine() {
       return fail("Please enter Brand and Tonnage");
     if (photos.length === 0) return fail("Please upload at least 1 photo");
     if (VIDEO_FIELDS.some((v) => !videos[v.name])) return fail("Please upload all 3 unit videos");
-
+    setProgress(0);
+    setLoading(true);
     setLoading(true);
     try {
       await submitMachine({
@@ -68,7 +70,8 @@ export default function SellMachine() {
         ...values,
         photos,
         videos: VIDEO_FIELDS.map((v) => videos[v.name]),
-      });
+      }, setProgress);
+
       setMsg({
         type: "success",
         text: "Machine submitted! Visible on the list once verified by an admin.",
@@ -175,7 +178,7 @@ export default function SellMachine() {
       )}
 
       <button className="btn btn-primary" onClick={handleSubmit} disabled={loading}>
-        {loading ? "Submitting..." : "Submit machine"}
+        {loading ? (progress < 100 ? `Uploading... ${progress}%` : "Processing...") : "Submit machine"}
       </button>
     </div>
   );

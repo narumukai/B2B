@@ -17,7 +17,7 @@ const upload = multer({
     filename: (req, file, cb) =>
       cb(null, crypto.randomUUID() + path.extname(file.originalname).toLowerCase()),
   }),
-  limits: { fileSize: 100 * 1024 * 1024, files: 8 }, // 100 MB per file
+  limits: { fileSize: 50 * 1024 * 1024, files: 8 }, // 50 MB per file
   fileFilter: (req, file, cb) => {
     const ok =
       (file.fieldname === "photos" && file.mimetype.startsWith("image/")) ||
@@ -87,7 +87,7 @@ router.post("/", requireAuth, (req, res) => {
   uploadFiles(req, res, (err) => {
     const photos = req.files?.photos || [];
     const videos = req.files?.videos || [];
-    const cleanup = () => [...photos, ...videos].forEach((f) => fs.unlink(f.path, () => {}));
+    const cleanup = () => [...photos, ...videos].forEach((f) => fs.unlink(f.path, () => { }));
 
     if (err) {
       cleanup();
@@ -107,16 +107,29 @@ router.post("/", requireAuth, (req, res) => {
       cleanup();
       return res.status(400).json({ message: "குறைந்தது 1 photo தேவை" });
     }
+    if (photos.some((f) => f.size > 5 * 1024 * 1024)) {
+      cleanup();
+      return res.status(400).json({ message: "Each photo must be 5 MB or smaller" });
+    }
 
-    const tonnage = parseInt(specs["Clamping Force"] || specs["Machine"], 10) || undefined;
+    //const tonnage = parseInt(specs["Clamping Force"] || specs["Machine"], 10) || undefined;
+    const brand = String(req.body.brand || specs["Make"] || "").trim().slice(0, 60);
+    const model = String(req.body.model || specs["Model"] || "").trim().slice(0, 60);
+    const tonnage = Number(req.body.tonnage) || undefined;
+    const year = Number(req.body.year) || undefined;
+    const price = Number(req.body.price) || undefined;
+    const location = String(req.body.location || "").trim().slice(0, 80);
+    const condition = String(req.body.condition || "").slice(0, 30);
 
     const uploads = loadUploads();
     const machine = {
       id: Date.now(),
       title: String(title).slice(0, 150),
       specs,
-      brand: specs["Make"],
+      brand,
+      model,
       tonnage,
+      condition,
       photos: photos.map((f) => "/uploads/" + f.filename),
       videos: videos.map((f) => "/uploads/" + f.filename),
       sellerPhone: req.user.phone,

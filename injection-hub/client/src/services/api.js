@@ -36,9 +36,8 @@ export const getApprovedMachines = (params = {}) => {
 
 // seller – token header உடன்; backend status = "pending" ஆக சேமிக்கும்
 export function submitMachine({
-    title, specs, brand = "", model = "", tonnage = "", photos = [], videos = [],
-  year = "", price = "", location = "", condition = "",
-}) {
+  title, specs, brand = "", model = "", tonnage = "", photos = [], videos = [],
+}, onProgress) {
   const fd = new FormData();
   fd.append("title", title);
   fd.append("specs", JSON.stringify(specs));
@@ -48,10 +47,25 @@ export function submitMachine({
   photos.forEach((f) => fd.append("photos", f));
   videos.forEach((f) => fd.append("videos", f));
 
-  return request("/machines", {
-    method: "POST",
-    headers: authHeader(), // Content-Type போடாதீங்க, browser தானே போடும்
-    body: fd,
+  // fetch upload progress காட்டாது, அதனால் XMLHttpRequest
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `${BASE}/machines`);
+    xhr.setRequestHeader("Authorization", authHeader().Authorization);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgress?.(Math.round((e.loaded / e.total) * 100));
+    };
+    xhr.onload = () => {
+      let data = {};
+      try { data = JSON.parse(xhr.responseText); } catch { /* not JSON */ }
+      if (xhr.status === 401) localStorage.removeItem("authToken");
+      if (xhr.status >= 200 && xhr.status < 300) return resolve(data);
+      const err = new Error(data.message || "Something went wrong");
+      err.status = xhr.status;
+      reject(err);
+    };
+    xhr.onerror = () => reject(new Error("Network error"));
+    xhr.send(fd);
   });
 }
 
