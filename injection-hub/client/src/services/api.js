@@ -35,10 +35,16 @@ export const getApprovedMachines = (params = {}) => {
 };
 
 // seller – token header உடன்; backend status = "pending" ஆக சேமிக்கும்
-export function submitMachine({ title, specs, photos = [], videos = [] }) {
+export function submitMachine({
+    title, specs, brand = "", model = "", tonnage = "", photos = [], videos = [],
+  year = "", price = "", location = "", condition = "",
+}) {
   const fd = new FormData();
   fd.append("title", title);
   fd.append("specs", JSON.stringify(specs));
+  fd.append("brand", String(brand).trim());
+  fd.append("model", String(model).trim());
+  fd.append("tonnage", tonnage);
   photos.forEach((f) => fd.append("photos", f));
   videos.forEach((f) => fd.append("videos", f));
 

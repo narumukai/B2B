@@ -2,43 +2,84 @@ import { useMemo, useState } from "react";
 import { parseSpecs } from "../utils/parseSpecs.js";
 import { submitMachine } from "../services/api.js";
 
+const MAX_PHOTO_MB = 5;
+const MAX_VIDEO_MB = 50;
+
+const FIELDS = [
+  { name: "brand", label: "Brand", type: "text", required: true },
+  { name: "model", label: "Model", type: "text" },
+  { name: "tonnage", label: "Tonnage", type: "number", required: true },
+];
+
+const VIDEO_FIELDS = [
+  { name: "injection", label: "1. Injection unit video" },
+  { name: "hydraulic", label: "2. Hydraulic unit video" },
+  { name: "clamping", label: "3. Clamping unit video" },
+];
+
+const Star = () => <span className="text-danger"> *</span>;
+
 export default function SellMachine() {
   const [text, setText] = useState("");
+  const [edits, setEdits] = useState({}); // seller type செய்த values
   const [photos, setPhotos] = useState([]);
-  const [videos, setVideos] = useState([]);
-  const [inputKey, setInputKey] = useState(0); // file inputs-ஐ reset செய்ய
+  const [videos, setVideos] = useState({});
+  const [inputKey, setInputKey] = useState(0);
   const [msg, setMsg] = useState({ type: "", text: "" });
   const [loading, setLoading] = useState(false);
 
   const parsed = useMemo(() => parseSpecs(text), [text]);
   const rows = Object.entries(parsed.specs);
 
+
+  const values = {
+    brand: edits.brand ?? parsed.brand,
+    model: edits.model ?? parsed.model,
+    tonnage: edits.tonnage ?? parsed.tonnage,
+  };
+
+  const setField = (name, value) => setEdits((prev) => ({ ...prev, [name]: value }));
+  const fail = (message) => setMsg({ type: "danger", text: message });
+
+  const pickFiles = (e, maxMB) => {
+    const files = [...e.target.files];
+    if (files.some((f) => f.size > maxMB * 1024 * 1024)) {
+      e.target.value = "";
+      fail(`Each file must be ${maxMB} MB or smaller`);
+      return [];
+    }
+    setMsg({ type: "", text: "" });
+    return files;
+  };
+
   const handleSubmit = async () => {
     setMsg({ type: "", text: "" });
-    if (rows.length < 3) {
-      return setMsg({
-        type: "danger",
-        text: "At least 3 spec lines are required (in Key: Value format)",
-      });
-    }
+    if (rows.length < 3) return fail("At least 3 spec lines are required (in Key: Value format)");
+    if (!String(values.brand).trim() || !(Number(values.tonnage) > 0))
+      return fail("Please enter Brand and Tonnage");
+    if (photos.length === 0) return fail("Please upload at least 1 photo");
+    if (VIDEO_FIELDS.some((v) => !videos[v.name])) return fail("Please upload all 3 unit videos");
+
     setLoading(true);
     try {
       await submitMachine({
         title: parsed.title,
         specs: parsed.specs,
+        ...values,
         photos,
-        videos,
+        videos: VIDEO_FIELDS.map((v) => videos[v.name]),
       });
       setMsg({
         type: "success",
         text: "Machine submitted! Visible on the list once verified by an admin.",
       });
       setText("");
+      setEdits({});
       setPhotos([]);
-      setVideos([]);
+      setVideos({});
       setInputKey((k) => k + 1);
     } catch (e) {
-      setMsg({ type: "danger", text: e.message });
+      fail(e.message);
     } finally {
       setLoading(false);
     }
@@ -48,22 +89,36 @@ export default function SellMachine() {
     <div className="container py-4">
       <h2 className="mb-3">Sell your machine</h2>
       <p className="text-muted">
-        Copy and paste your machine's specs as they are (in Key: Value format).
+        Paste your machine details below. We'll fill in the brand and tonnage for you.
       </p>
 
-      {msg.text && (
-        <div className={`alert alert-${msg.type}`} role="alert">
-          {msg.text}
-        </div>
-      )}
-
+      <label className="form-label fw-bold">Machine specs<Star /></label>
       <textarea
         className="form-control mb-3"
         rows={10}
         placeholder="Paste your machine specs here..."
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => {
+          setText(e.target.value);
+          if (!e.target.value) setEdits({});
+        }}
       />
+
+      {text && (
+        <div className="row">
+          {FIELDS.map((f) => (
+            <div className="col-md-4 mb-3" key={f.name}>
+              <label className="form-label">{f.label}{f.required && <Star />}</label>
+              <input
+                type={f.type}
+                className="form-control"
+                value={values[f.name]}
+                onChange={(e) => setField(f.name, e.target.value)}
+              />
+            </div>
+          ))}
+        </div>
+      )}
 
       {rows.length > 0 && (
         <div className="table-responsive mb-3">
@@ -81,35 +136,45 @@ export default function SellMachine() {
         </div>
       )}
 
-      <div className="mb-3">
-        <label className="form-label">Photos</label>
+
+
+      <div className="mb-4">
+        <label className="form-label fw-bold">Photos (max 5)<Star /></label>
         <input
           key={`p-${inputKey}`}
           type="file"
           className="form-control"
           accept="image/*"
           multiple
-          onChange={(e) => setPhotos([...e.target.files])}
+          onChange={(e) => setPhotos(pickFiles(e, MAX_PHOTO_MB).slice(0, 5))}
         />
+        <small className="text-muted">Max {MAX_PHOTO_MB} MB per photo</small>
       </div>
 
       <div className="mb-3">
-        <label className="form-label">Running videos (max 3)</label>
-        <input
-          key={`v-${inputKey}`}
-          type="file"
-          className="form-control"
-          accept="video/*"
-          multiple
-          onChange={(e) => setVideos([...e.target.files].slice(0, 3))}
-        />
+        <label className="form-label fw-bold d-block">Unit-wise running videos<Star /></label>
+        {VIDEO_FIELDS.map((v) => (
+          <div className="mb-2" key={`${v.name}-${inputKey}`}>
+            <label className="form-label">{v.label}</label>
+            <input
+              type="file"
+              className="form-control"
+              accept="video/*"
+              onChange={(e) => {
+                const file = pickFiles(e, MAX_VIDEO_MB)[0];
+                setVideos((prev) => ({ ...prev, [v.name]: file }));
+              }}
+            />
+            <small className="text-muted">Max {MAX_VIDEO_MB} MB</small>
+          </div>
+        ))}
       </div>
 
-      <button
-        className="btn btn-primary"
-        onClick={handleSubmit}
-        disabled={loading}
-      >
+      {msg.text && (
+        <div className={`alert alert-${msg.type}`} role="alert">{msg.text}</div>
+      )}
+
+      <button className="btn btn-primary" onClick={handleSubmit} disabled={loading}>
         {loading ? "Submitting..." : "Submit machine"}
       </button>
     </div>
