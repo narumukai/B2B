@@ -72,3 +72,12 @@ export function submitMachine({
 // buyer "Contact seller" அழுத்தும்போது
 export const notifyView = (machineId) =>
   post(`/machines/${machineId}/view`, {}, authHeader());
+
+// Admin
+export const getPendingMachines = (key) =>
+  request("/machines/pending", { headers: { "x-admin-key": key } });
+
+export const approveMachine = (id, key) =>
+  request(`/machines/${id}/approve`, { method: "PATCH", headers: { "x-admin-key": key } });
+export const deleteMachine = (id, key) =>
+  request(`/machines/${id}`, { method: "DELETE", headers: { "x-admin-key": key } });

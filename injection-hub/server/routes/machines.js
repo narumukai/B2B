@@ -188,5 +188,17 @@ router.patch("/:id/approve", requireAdmin, (req, res) => {
   saveUploads(uploads);
   res.json(publicView(machine));
 });
+// Admin delete
+router.delete("/:id", requireAdmin, (req, res) => {
+  const uploads = loadUploads();
+  const machine = uploads.find((m) => m.id === Number(req.params.id));
+  if (!machine) return res.status(404).json({ message: "Machine not found" });
+
+  saveUploads(uploads.filter((m) => m !== machine));
+  [...(machine.photos || []), ...(machine.videos || [])].forEach((p) =>
+    fs.unlink(path.join(uploadDir, path.basename(p)), () => {})
+  );
+  res.json({ ok: true });
+});
 
 export default router;
