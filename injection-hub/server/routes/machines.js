@@ -6,6 +6,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import crypto from "crypto";
+import { fuzzyMatch } from "../utils/fuzzy.js";
 
 const router = Router();
 const uploadDir = path.join(process.cwd(), "uploads");
@@ -36,8 +37,11 @@ const allMachines = () => [...seed, ...loadUploads()];
 // status இல்லாத பழைய/seed machines approved ஆகக் கருதப்படும்
 const isApproved = (m) => (m.status ?? "approved") === "approved";
 
-// seller நம்பரை public response-இல் மறைக்க
-const publicView = ({ sellerPhone, ...rest }) => rest;
+// seller விவரங்களை public response-இல் மறைக்க
+const publicView = ({ sellerPhone, sellerType, gstNumber, panNumber, ...rest }) => rest;
+
+const GST_PATTERN = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+const PAN_PATTERN = /^[A-Z]{5}\d{4}[A-Z]$/;
 
 // Admin மட்டும்: .env-இல் ADMIN_KEY
 const requireAdmin = (req, res, next) => {
@@ -54,15 +58,11 @@ router.get("/", (req, res) => {
   let list = allMachines().filter(isApproved);
 
   if (q) {
-    const s = String(q).toLowerCase();
-    list = list.filter(
-      (m) =>
-        (m.title || "").toLowerCase().includes(s) ||
-        (m.brand || "").toLowerCase().includes(s) ||
-        (m.model || "").toLowerCase().includes(s)
+    list = list.filter((m) =>
+      fuzzyMatch(String(q), [m.title, m.brand, m.model].filter(Boolean).join(" "))
     );
   }
-  if (brand) list = list.filter((m) => (m.brand || "").toLowerCase().includes(String(brand).toLowerCase()));
+  if (brand) list = list.filter((m) => fuzzyMatch(String(brand), m.brand || ""));
   if (minTon) list = list.filter((m) => m.tonnage >= Number(minTon));
   if (maxTon) list = list.filter((m) => m.tonnage <= Number(maxTon));
 
@@ -112,6 +112,16 @@ router.post("/", requireAuth, (req, res) => {
       return res.status(400).json({ message: "Each photo must be 5 MB or smaller" });
     }
 
+    const sellerType = String(req.body.sellerType || "");
+    const gstNumber = String(req.body.gstNumber || "").trim().toUpperCase();
+    const panNumber = String(req.body.panNumber || "").trim().toUpperCase();
+    const hasGst = sellerType !== "individual" && GST_PATTERN.test(gstNumber);
+    const hasPan = sellerType !== "company" && PAN_PATTERN.test(panNumber);
+
+    if (!["company", "individual", "broker"].includes(sellerType) || !(hasGst || hasPan)) {
+      cleanup();
+      return res.status(400).json({ message: "Valid seller type and GST/PAN are required" });
+    }
     //const tonnage = parseInt(specs["Clamping Force"] || specs["Machine"], 10) || undefined;
     const brand = String(req.body.brand || specs["Make"] || "").trim().slice(0, 60);
     const model = String(req.body.model || specs["Model"] || "").trim().slice(0, 60);
@@ -133,6 +143,9 @@ router.post("/", requireAuth, (req, res) => {
       photos: photos.map((f) => "/uploads/" + f.filename),
       videos: videos.map((f) => "/uploads/" + f.filename),
       sellerPhone: req.user.phone,
+      sellerType,
+      gstNumber: hasGst ? gstNumber : undefined,
+      panNumber: hasPan ? panNumber : undefined,
       status: "pending",
       createdAt: new Date().toISOString(),
     };
@@ -196,7 +209,7 @@ router.delete("/:id", requireAdmin, (req, res) => {
 
   saveUploads(uploads.filter((m) => m !== machine));
   [...(machine.photos || []), ...(machine.videos || [])].forEach((p) =>
-    fs.unlink(path.join(uploadDir, path.basename(p)), () => {})
+    fs.unlink(path.join(uploadDir, path.basename(p)), () => { })
   );
   res.json({ ok: true });
 });

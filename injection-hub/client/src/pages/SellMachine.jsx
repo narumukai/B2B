@@ -17,11 +17,47 @@ const VIDEO_FIELDS = [
   { name: "clamping", label: "3. Clamping unit video" },
 ];
 
+const GST_PATTERN = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+const PAN_PATTERN = /^[A-Z]{5}\d{4}[A-Z]$/;
+
+const SELLER_TYPES = {
+  company: {
+    label: "Company",
+    idLabel: "GST number",
+    placeholder: "15 characters",
+    maxLength: 15,
+    error: "Enter a valid 15-character GST number",
+  },
+  individual: {
+    label: "Individual owner",
+    idLabel: "PAN",
+    placeholder: "ABCDE1234F",
+    maxLength: 10,
+    error: "Enter a valid PAN (example: ABCDE1234F)",
+  },
+  broker: {
+    label: "Broker",
+    idLabel: "GST number or PAN",
+    placeholder: "GST if you have one, otherwise PAN",
+    maxLength: 15,
+    error: "Enter a valid GST number or PAN",
+  },
+};
+
+// seller type-க்கு ஏற்ற format இருந்தால் { gstNumber } அல்லது { panNumber }, இல்லையென்றால் null
+const readSellerId = (sellerType, id) => {
+  if (sellerType !== "individual" && GST_PATTERN.test(id)) return { gstNumber: id };
+  if (sellerType !== "company" && PAN_PATTERN.test(id)) return { panNumber: id };
+  return null;
+};
+
 const Star = () => <span className="text-danger"> *</span>;
 
 export default function SellMachine() {
   const [text, setText] = useState("");
   const [edits, setEdits] = useState({}); // seller type செய்த values
+  const [sellerType, setSellerType] = useState("");
+  const [sellerId, setSellerId] = useState("");
   const [photos, setPhotos] = useState([]);
   const [videos, setVideos] = useState({});
   const [inputKey, setInputKey] = useState(0);
@@ -31,7 +67,7 @@ export default function SellMachine() {
 
   const parsed = useMemo(() => parseSpecs(text), [text]);
   const rows = Object.entries(parsed.specs);
-
+  const seller = SELLER_TYPES[sellerType];
 
   const values = {
     brand: edits.brand ?? parsed.brand,
@@ -58,16 +94,20 @@ export default function SellMachine() {
     if (rows.length < 3) return fail("At least 3 spec lines are required (in Key: Value format)");
     if (!String(values.brand).trim() || !(Number(values.tonnage) > 0))
       return fail("Please enter Brand and Tonnage");
+    if (!seller) return fail("Please choose Company, Individual owner or Broker");
+    const idFields = readSellerId(sellerType, sellerId);
+    if (!idFields) return fail(seller.error);
     if (photos.length === 0) return fail("Please upload at least 1 photo");
     if (VIDEO_FIELDS.some((v) => !videos[v.name])) return fail("Please upload all 3 unit videos");
     setProgress(0);
-    setLoading(true);
     setLoading(true);
     try {
       await submitMachine({
         title: parsed.title,
         specs: parsed.specs,
         ...values,
+        sellerType,
+        ...idFields,
         photos,
         videos: VIDEO_FIELDS.map((v) => videos[v.name]),
       }, setProgress);
@@ -78,6 +118,8 @@ export default function SellMachine() {
       });
       setText("");
       setEdits({});
+      setSellerType("");
+      setSellerId("");
       setPhotos([]);
       setVideos({});
       setInputKey((k) => k + 1);
@@ -139,7 +181,46 @@ export default function SellMachine() {
         </div>
       )}
 
+      <div className="mb-4">
+        <label className="form-label fw-bold d-block">You are<Star /></label>
+        {Object.entries(SELLER_TYPES).map(([type, option]) => (
+          <div className="form-check form-check-inline" key={type}>
+            <input
+              type="radio"
+              className="form-check-input"
+              id={`seller-${type}`}
+              name="sellerType"
+              checked={sellerType === type}
+              onChange={() => {
+                setSellerType(type);
+                setSellerId("");
+              }}
+            />
+            <label className="form-check-label" htmlFor={`seller-${type}`}>{option.label}</label>
+          </div>
+        ))}
 
+        {seller && (
+          <div className="row mt-2">
+            <div className="col-md-6">
+              <label className="form-label" htmlFor="seller-id">{seller.idLabel}<Star /></label>
+              <input
+                type="text"
+                id="seller-id"
+                className="form-control"
+                placeholder={seller.placeholder}
+                value={sellerId}
+                onChange={(e) =>
+                  setSellerId(
+                    e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, seller.maxLength)
+                  )
+                }
+              />
+              <small className="text-muted">Only the admin sees this. Buyers do not.</small>
+            </div>
+          </div>
+        )}
+      </div>
 
       <div className="mb-4">
         <label className="form-label fw-bold">Photos (max 5)<Star /></label>

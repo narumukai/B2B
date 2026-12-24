@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getApprovedMachines } from "../services/api.js";
 import MachineCard from "../components/MachineCard.jsx";
 
+
 const emptyFilters = { q: "", brand: "", minTon: "", maxTon: "" };
 
 export default function Machines() {
@@ -42,7 +43,7 @@ export default function Machines() {
           <div className="row g-2">
             <div className="col-12 col-md-4">
               <input className="form-control" name="q" value={filters.q} onChange={change}
-                placeholder="Machine name (e.g. Haitian)" />
+                placeholder="Search by name or model" />
             </div>
             <div className="col-6 col-md-2">
               <input className="form-control" name="brand" value={filters.brand} onChange={change}
@@ -66,7 +67,7 @@ export default function Machines() {
         {error && <div className="alert alert-danger">{error}</div>}
         {loading && <p className="text-muted">Loading...</p>}
         {!loading && !error && machines.length === 0 && (
-          <p className="text-muted">பொருந்தும் மிஷின்கள் இல்லை.</p>
+          <p className="text-muted">No matching machines found.</p>
         )}
 
         <div className="row g-3">

@@ -45,6 +45,10 @@ export default function Admin() {
           <div className="card-body">
             <h5>{m.title}</h5>
             <p>Seller: {m.sellerPhone} | Brand: {m.brand || "-"} | Tonnage: {m.tonnage}</p>
+            <p>
+              Seller type: {m.sellerType || "-"} |{" "}
+              {m.gstNumber ? "GST" : "PAN"}: <strong>{m.gstNumber || m.panNumber || "Not given"}</strong>
+            </p>
             <ul>
               {Object.entries(m.specs).map(([k, v]) => <li key={k}>{k}: {v}</li>)}
             </ul>
