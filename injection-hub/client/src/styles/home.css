@@ -1,0 +1,84 @@
+@import url("https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap");
+
+:root {
+  --ih-steel: #17232d;
+  --ih-green: #0f5c55;
+  --ih-amber: #f2a900;
+  --ih-enamel: #eef1ee;
+  --ih-white: #ffffff;
+  --ih-muted: #53636e;
+  --ih-display: "Barlow Semi Condensed", "Arial Narrow", sans-serif;
+}
+
+.ih { font-family: Barlow, system-ui, sans-serif; background: var(--ih-enamel); color: var(--ih-steel); display: flex; flex-direction: column; }
+.ih h1, .ih h2, .ih h3 { font-family: var(--ih-display); font-weight: 700; margin: 0 0 12px; }
+.ih h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.05; }
+.ih h2 { font-size: 1.8rem; }
+.ih a { text-decoration: none; }
+.ih a:focus-visible, .ih button:focus-visible { outline: 3px solid var(--ih-amber); outline-offset: 2px; }
+.ih-wrap { width: min(1140px, 100% - 32px); margin-inline: auto; }
+
+.ih-header { background: var(--ih-white); border-bottom: 4px solid var(--ih-amber); }
+.ih-header .ih-wrap, .ih-footer .ih-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block: 16px; }
+.ih-logo { font: 700 1.5rem var(--ih-display); color: var(--ih-steel); }
+.ih-nav { display: flex; flex-wrap: wrap; gap: 20px; }
+.ih-nav a { color: var(--ih-muted); font-weight: 500; }
+.ih-nav a:hover { color: var(--ih-green); }
+
+.ih-hero { background: var(--ih-steel); color: var(--ih-white); padding-block: 64px; }
+.ih-hero .ih-wrap { display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: center; }
+.ih-hero p { color: #c9d3da; font-size: 1.15rem; margin-bottom: 24px; }
+.ih-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.ih-btn { display: inline-block; padding: 12px 22px; border-radius: 4px; font-weight: 600; background: var(--ih-amber); color: var(--ih-steel); border: 2px solid var(--ih-amber); }
+.ih a.ih-btn { color: var(--ih-steel); }
+.ih a.ih-btn-line { background: transparent; color: var(--ih-white); border-color: #7d8d99; }
+
+/* Control-panel style tonnage selector */
+.ih-panel { background: var(--ih-enamel); color: var(--ih-steel); border-radius: 8px; border-top: 10px solid var(--ih-green); padding: 24px; }
+.ih-tons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.ih-tons button { font: 600 1.15rem var(--ih-display); padding: 14px; background: var(--ih-white); border: 2px solid #c5ceca; border-radius: 4px; color: var(--ih-steel); cursor: pointer; }
+.ih-tons button[aria-pressed="true"] { background: var(--ih-green); border-color: var(--ih-green); color: var(--ih-white); }
+.ih-panel .ih-btn { width: 100%; text-align: center; box-sizing: border-box; }
+
+.ih-section { padding-block: 56px; flex: 1; }
+.ih-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 0; margin: 24px 0 0; list-style-position: inside; }
+.ih-steps li { background: var(--ih-white); padding: 20px; border-top: 3px solid var(--ih-green); font: 700 1.4rem var(--ih-display); }
+.ih-steps p { font: 400 1rem Barlow, sans-serif; color: var(--ih-muted); margin: 8px 0 0; }
+
+.ih-footer { background: var(--ih-steel); color: #c9d3da; }
+
+@media (max-width: 800px) {
+  .ih-hero .ih-wrap, .ih-steps { grid-template-columns: 1fr; }
+  .ih-hero { padding-block: 40px; }
+}
+
+/* App முழுவதற்கும் ஒரே theme */
+body { font-family: Barlow, system-ui, sans-serif; }
+h1, h2, h3 { font-family: var(--ih-display); font-weight: 700; }
+
+.btn.btn-primary,
+.btn.btn-primary:disabled {
+  background-color: var(--ih-green);
+  border-color: var(--ih-green);
+}
+.btn.btn-primary:hover { background-color: #0b463f; }
+
+.form-check-input:checked {
+  background-color: var(--ih-green);
+  border-color: var(--ih-green);
+}
+.form-control:focus {
+  border-color: var(--ih-green);
+  box-shadow: 0 0 0 3px rgba(15, 92, 85, 0.2);
+}
+/* Buyer and seller split */
+.ih .ih-split-head { display: block; text-align: center; margin-bottom: 32px; }
+.ih .ih-split { grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 32px; align-items: stretch; }
+.ih .ih-split .ih-panel { display: flex; flex-direction: column; gap: 16px; }
+.ih .ih-split .ih-panel h2,
+.ih .ih-split .ih-panel p { margin: 0; }
+.ih .ih-split .ih-panel p { color: var(--ih-muted); font-size: 1rem; }
+.ih .ih-split .ih-tons { margin-bottom: 0; }
+.ih .ih-split .ih-btn { margin-top: auto; }
+.ih .ih-sell-steps { margin: 0; padding-left: 20px; }
+.ih .ih-sell-steps li { margin-bottom: 12px; }

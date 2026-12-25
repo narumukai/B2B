@@ -38,7 +38,10 @@ const allMachines = () => [...seed, ...loadUploads()];
 const isApproved = (m) => (m.status ?? "approved") === "approved";
 
 // seller விவரங்களை public response-இல் மறைக்க
-const publicView = ({ sellerPhone, sellerType, gstNumber, panNumber, ...rest }) => rest;
+const publicView = ({
+  sellerPhone, sellerType, gstNumber, panNumber,
+  panName, panDob, panConsent, panConsentAt, ...rest
+}) => rest;
 
 const GST_PATTERN = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 const PAN_PATTERN = /^[A-Z]{5}\d{4}[A-Z]$/;
@@ -111,6 +114,10 @@ router.post("/", requireAuth, (req, res) => {
       cleanup();
       return res.status(400).json({ message: "Each photo must be 5 MB or smaller" });
     }
+    if (videos.length !== 3) {
+      cleanup();
+      return res.status(400).json({ message: "Please upload all 3 unit videos" });
+    }
 
     const sellerType = String(req.body.sellerType || "");
     const gstNumber = String(req.body.gstNumber || "").trim().toUpperCase();
@@ -121,6 +128,14 @@ router.post("/", requireAuth, (req, res) => {
     if (!["company", "individual", "broker"].includes(sellerType) || !(hasGst || hasPan)) {
       cleanup();
       return res.status(400).json({ message: "Valid seller type and GST/PAN are required" });
+    }
+    const panName = String(req.body.panName || "").trim().slice(0, 100);
+    const panDob = String(req.body.panDob || "");
+    const panConsent = req.body.panConsent === "true";
+
+    if (hasPan && !(panName && /^\d{4}-\d{2}-\d{2}$/.test(panDob) && panConsent)) {
+      cleanup();
+      return res.status(400).json({ message: "Name, date of birth and consent are required for PAN" });
     }
     //const tonnage = parseInt(specs["Clamping Force"] || specs["Machine"], 10) || undefined;
     const brand = String(req.body.brand || specs["Make"] || "").trim().slice(0, 60);
@@ -146,6 +161,10 @@ router.post("/", requireAuth, (req, res) => {
       sellerType,
       gstNumber: hasGst ? gstNumber : undefined,
       panNumber: hasPan ? panNumber : undefined,
+      panName: hasPan ? panName : undefined,
+      panDob: hasPan ? panDob : undefined,
+      panConsent: hasPan ? true : undefined,
+      panConsentAt: hasPan ? new Date().toISOString() : undefined,
       status: "pending",
       createdAt: new Date().toISOString(),
     };
@@ -198,6 +217,7 @@ router.patch("/:id/approve", requireAdmin, (req, res) => {
   const machine = uploads.find((m) => m.id === Number(req.params.id));
   if (!machine) return res.status(404).json({ message: "Machine not found" });
   machine.status = "approved";
+  machine.sellerVerified = req.body?.verified === true;
   saveUploads(uploads);
   res.json(publicView(machine));
 });

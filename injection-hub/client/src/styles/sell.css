@@ -1,0 +1,19 @@
+.sell { max-width: 960px; }
+.sell-card { background: #fff; border-radius: 8px; border-top: 6px solid var(--ih-green); padding: clamp(16px, 4vw, 32px); margin-bottom: 24px; }
+.sell-card h3 { font-size: 1.5rem; margin-bottom: 16px; }
+.sell-specs { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 0; }
+.sell-specs div { background: var(--ih-enamel); border-radius: 4px; padding: 10px 14px; }
+.sell-specs dt { font-weight: 400; font-size: .9rem; color: var(--ih-muted); }
+.sell-specs dd { margin: 0; font-weight: 600; font-size: 1.1rem; }
+.sell-types, .sell-videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.sell-types label { border: 2px solid #c5ceca; border-radius: 4px; padding: 14px; text-align: center; font-weight: 600; cursor: pointer; }
+.sell-types label.on { background: var(--ih-green); border-color: var(--ih-green); color: #fff; }
+.sell-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 120px; padding: 16px; text-align: center; border: 2px dashed #9aa8a3; border-radius: 8px; cursor: pointer; overflow-wrap: anywhere; }
+.sell-drop span { color: var(--ih-muted); font-size: .9rem; }
+.sell-drop.done { border-style: solid; border-color: var(--ih-green); background: var(--ih-enamel); }
+.sell > section .sell-drop:first-of-type { width: 100%; }
+.sell-types label:focus-within, .sell-drop:focus-within { outline: 3px solid var(--ih-amber); outline-offset: 2px; }
+.sell-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.sell-thumbs img { width: 96px; height: 96px; object-fit: cover; border-radius: 4px; }
+.sell .progress-bar { background: var(--ih-green); }
+.sell .sell-submit { width: 100%; padding: 16px; font-size: 1.2rem; font-weight: 600; background: var(--ih-amber); color: var(--ih-steel); border: 0; }
