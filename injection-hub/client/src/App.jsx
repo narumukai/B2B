@@ -9,6 +9,7 @@ import Machines from "./pages/Machines.jsx";
 import SellMachine from "./pages/SellMachine.jsx";
 import PhoneVerify from "./pages/PhoneVerify.jsx";
 import Admin from "./pages/Admin.jsx";
+import MachineDetail from "./pages/MachineDetail.jsx";
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/machines" element={<Machines />} />
+          <Route path="/machines/:slug" element={<MachineDetail />} />
           <Route path="/verify" element={<PhoneVerify />} />
           <Route path="/admin" element={<Admin />} />
           <Route

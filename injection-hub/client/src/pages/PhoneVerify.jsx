@@ -4,12 +4,14 @@ import { sendOtp, verifyOtp } from "../services/api.js";
 
 export default function PhoneVerify({ onVerified }) {
   const navigate = useNavigate();
-  const location = useLocation();
+  //const location = useLocation();
 
   const [step, setStep] = useState("phone"); // phone | otp
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
-  const [role, setRole] = useState("buyer");
+  const location = useLocation();
+  const from = location.state?.from?.pathname || location.state?.from || "";
+  const [role, setRole] = useState(from === "/sell" ? "seller" : "buyer");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -52,7 +54,9 @@ export default function PhoneVerify({ onVerified }) {
         <div className="card shadow-sm">
           <div className="card-body p-4">
             <h3 className="mb-1">Register / Login</h3>
-            <p className="text-muted">மிஷின் விவரங்களைப் பார்க்க மொபைல் நம்பரை verify செய்யுங்கள்.</p>
+            <p className="text-muted">
+              Please verify your mobile number to {role === "seller" ? "sell your machine" : "view the machine details"}.
+            </p>
 
             {error && <div className="alert alert-danger py-2">{error}</div>}
 

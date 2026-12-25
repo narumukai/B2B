@@ -36,7 +36,7 @@ export const getApprovedMachines = (params = {}) => {
 
 // seller – token header உடன்; backend status = "pending" ஆக சேமிக்கும்
 export function submitMachine({
-  title, specs, brand = "", model = "", tonnage = "", photos = [], videos = [],
+  title, specs, brand = "", model = "", tonnage = "", photos = [], videos = [], sellerType = "", gstNumber = "", panNumber = "", panName = "", panDob = "", panConsent = false,
 }, onProgress) {
   const fd = new FormData();
   fd.append("title", title);
@@ -44,6 +44,14 @@ export function submitMachine({
   fd.append("brand", String(brand).trim());
   fd.append("model", String(model).trim());
   fd.append("tonnage", tonnage);
+  fd.append("sellerType", sellerType);
+  if (gstNumber) fd.append("gstNumber", gstNumber);
+  if (panNumber) {
+    fd.append("panNumber", panNumber);
+    fd.append("panName", panName);
+    fd.append("panDob", panDob);
+    fd.append("panConsent", String(panConsent));
+  }
   photos.forEach((f) => fd.append("photos", f));
   videos.forEach((f) => fd.append("videos", f));
 
@@ -77,7 +85,12 @@ export const notifyView = (machineId) =>
 export const getPendingMachines = (key) =>
   request("/machines/pending", { headers: { "x-admin-key": key } });
 
-export const approveMachine = (id, key) =>
-  request(`/machines/${id}/approve`, { method: "PATCH", headers: { "x-admin-key": key } });
+export const approveMachine = (id, key, verified = false) =>
+  request(`/machines/${id}/approve`, {
+    method: "PATCH",
+    headers: { "x-admin-key": key, "Content-Type": "application/json" },
+    body: JSON.stringify({ verified }),
+  });
+
 export const deleteMachine = (id, key) =>
   request(`/machines/${id}`, { method: "DELETE", headers: { "x-admin-key": key } });

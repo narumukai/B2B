@@ -4,8 +4,23 @@ import MachineCard from "../components/MachineCard.jsx";
 
 const emptyFilters = { q: "", brand: "", minTon: "", maxTon: "" };
 
+const RANGES = [
+  { label: "All", minTon: "", maxTon: "" },
+  { label: "Up to 150 ton", minTon: "", maxTon: "150" },
+  { label: "151 to 250 ton", minTon: "151", maxTon: "250" },
+  { label: "251 to 450 ton", minTon: "251", maxTon: "450" },
+  { label: "Above 450 ton", minTon: "451", maxTon: "" },
+];
+
 export default function Machines() {
-  const [filters, setFilters] = useState(emptyFilters);
+  const [filters, setFilters] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return {
+      ...emptyFilters,
+      minTon: params.get("min") || "",
+      maxTon: params.get("max") || "",
+    };
+  });
   const [machines, setMachines] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -19,13 +34,19 @@ export default function Machines() {
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { load(emptyFilters); }, []);
+  useEffect(() => { load(filters); }, []);
 
   const change = (e) => setFilters({ ...filters, [e.target.name]: e.target.value });
 
   const handleSearch = (e) => {
     e.preventDefault();
     load(filters);
+  };
+
+  const pickRange = ({ minTon, maxTon }) => {
+    const next = { ...filters, minTon, maxTon };
+    setFilters(next);
+    load(next);
   };
 
   const handleClear = () => {
@@ -36,37 +57,37 @@ export default function Machines() {
   return (
     <section className="page-section">
       <div className="container">
-        <h2 className="mb-3">Selling machines</h2>
+        <h2 className="mb-3">Machines for sale</h2>
 
         <form className="card card-body shadow-sm mb-4" onSubmit={handleSearch}>
-          <div className="row g-2">
-            <div className="col-12 col-md-4">
-              <input className="form-control" name="q" value={filters.q} onChange={change}
-                placeholder="Machine name (e.g. Haitian)" />
-            </div>
-            <div className="col-6 col-md-2">
-              <input className="form-control" name="brand" value={filters.brand} onChange={change}
-                placeholder="Brand" />
-            </div>
-            <div className="col-3 col-md-2">
-              <input className="form-control" type="number" name="minTon" value={filters.minTon}
-                onChange={change} placeholder="Min Ton" />
-            </div>
-            <div className="col-3 col-md-2">
-              <input className="form-control" type="number" name="maxTon" value={filters.maxTon}
-                onChange={change} placeholder="Max Ton" />
-            </div>
-            <div className="col-12 col-md-2 d-flex gap-2">
-              <button className="btn btn-primary flex-fill">Search</button>
-              <button type="button" className="btn btn-outline-secondary" onClick={handleClear}>Clear</button>
-            </div>
+          <div className="d-flex gap-2 mb-3">
+            <input className="form-control form-control-lg" name="q" value={filters.q} onChange={change}
+              placeholder="Brand or model" aria-label="Search brand or model" />
+            <button className="btn px-4 fw-semibold" style={{ background: "var(--ih-amber)" }}>Search</button>
+            <button type="button" className="btn btn-outline-secondary" onClick={handleClear}>Clear</button>
+          </div>
+
+          <div className="d-flex flex-wrap gap-2">
+            {RANGES.map((r) => {
+              const on = filters.minTon === r.minTon && filters.maxTon === r.maxTon;
+              return (
+                <button key={r.label} type="button" aria-pressed={on} onClick={() => pickRange(r)}
+                  className="btn border fw-semibold"
+                  style={on ? { background: "var(--ih-green)", color: "#fff" } : undefined}>
+                  {r.label}
+                </button>
+              );
+            })}
           </div>
         </form>
 
         {error && <div className="alert alert-danger">{error}</div>}
         {loading && <p className="text-muted">Loading...</p>}
         {!loading && !error && machines.length === 0 && (
-          <p className="text-muted">பொருந்தும் மிஷின்கள் இல்லை.</p>
+          <p className="text-muted">No matching machines found.</p>
+        )}
+        {!loading && !error && machines.length > 0 && (
+          <p className="text-muted">Machines found: {machines.length}</p>
         )}
 
         <div className="row g-3">
