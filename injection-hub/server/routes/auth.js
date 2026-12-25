@@ -1,11 +1,12 @@
 import { Router } from "express";
 import jwt from "jsonwebtoken";
+import { sendOtpSms } from "../services/sms.js";
 
 const router = Router();
 const otpStore = new Map(); // phone -> { otp, role, expires, tries }
 const lastSent = new Map(); // phone -> time (spam தடுக்க)
 
-router.post("/send-otp", (req, res) => {
+router.post("/send-otp", async (req, res) => {
   const { phone, role } = req.body;
   if (!/^[6-9]\d{9}$/.test(phone || "")) {
     return res.status(400).json({ message: "சரியான மொபைல் நம்பர் கொடுங்கள்" });
@@ -22,8 +23,12 @@ router.post("/send-otp", (req, res) => {
   });
   lastSent.set(phone, Date.now());
 
-  // TODO: இங்க SMS provider (MSG91 / Fast2SMS) மூலம் அனுப்பு
-  console.log(`DEV OTP for ${phone}: ${otp}`);
+  try {
+    await sendOtpSms(phone, otp);
+  } catch (err) {
+    console.error(err.message);
+    return res.status(502).json({ message: "OTP அனுப்ப முடியவில்லை, மீண்டும் முயற்சிக்கவும்" });
+  }
   res.json({ message: "OTP sent" });
 });
 
