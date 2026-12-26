@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { parseSpecs } from "../utils/parseSpecs.js";
 import { submitMachine } from "../services/api.js";
 import "../styles/sell.css";
+import HelpVideoLink from "../components/HelpVideoLink";
 
 const MAX_PHOTO_MB = 5;
 const MAX_VIDEO_MB = 50;
@@ -155,8 +156,9 @@ export default function SellMachine() {
     <div className="container py-4 sell">
       <h2 className="mb-2">Sell your machine</h2>
       <p className="text-muted mb-4">
-        Paste your machine details below. We'll fill in the brand and tonnage for you.
+        Add your machine details, photos and videos. Your listing goes live after our review.
       </p>
+      <HelpVideoLink />
 
       <section className="sell-card">
         <h3>1. Machine details</h3>
@@ -165,7 +167,7 @@ export default function SellMachine() {
           id="specs"
           className="form-control mb-3"
           rows={10}
-          placeholder={"Paste your machine specs here, one per line.\nExample: Clamping Force: 80 Ton"}
+          placeholder="Paste specs, one per line. e.g. Clamping Force: 170 Ton"
           value={text}
           onChange={(e) => {
             setText(e.target.value);
