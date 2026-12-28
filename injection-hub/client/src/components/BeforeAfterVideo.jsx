@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import LiteYouTube from "./LiteYouTube";
 import "../styles/video.css";
 
 // One block = one card. Copy a block to add another video.
@@ -36,13 +37,7 @@ export default function BeforeAfterVideo() {
               <h3>{v.title}</h3>
               <p>{v.text}</p>
               <div className="video-frame">
-                <iframe
-                  src={`https://www.youtube.com/embed/${getVideoId(v.url)}`}
-                  title={v.title}
-                  loading="lazy"
-                  allow="encrypted-media; picture-in-picture; fullscreen"
-                  allowFullScreen
-                />
+                <LiteYouTube id={getVideoId(v.url)} title={v.title} />
               </div>
             </article>
           ))}

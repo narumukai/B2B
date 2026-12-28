@@ -42,7 +42,7 @@ export default function Footer() {
           <div className="footer-about">
             <h2 className="footer-brand">Injection Hub</h2>
             <p>
-              Injection Hub is a B2B portal for used injection moulding machines. We import, refurbish and sell machines, and we help buyers across India find the right machine and sellers reach those buyers.
+              India's B2B marketplace for used injection moulding machines. Connecting buyers and sellers.
             </p>
           </div>
 
