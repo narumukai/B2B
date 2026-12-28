@@ -1,0 +1,6 @@
+.about { max-width: 860px; margin: 0 auto; padding: 32px 16px; line-height: 1.7; }
+.about-lead { font-size: 1.2rem; }
+.about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 32px; }
+.about-grid section { background: #fff; border: 1px solid #d0d7de; border-top: 6px solid #0f5c52; border-radius: 8px; padding: 20px; }
+.about-grid h2 { margin-top: 0; font-size: 1.25rem; }
+.about-grid a { color: #0f5c52; font-weight: 600; }

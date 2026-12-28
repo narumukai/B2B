@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { getApprovedMachines } from "../services/api.js";
 import MachineCard from "../components/MachineCard.jsx";
+import VoiceSearch from "../components/VoiceSearch";
+
 
 const emptyFilters = { q: "", brand: "", minTon: "", maxTon: "" };
 
@@ -48,6 +50,11 @@ export default function Machines() {
     setFilters(next);
     load(next);
   };
+  const handleVoice = (text) => {
+    const next = { ...filters, q: text };
+    setFilters(next);
+    load(next);
+  };
 
   const handleClear = () => {
     setFilters(emptyFilters);
@@ -63,6 +70,7 @@ export default function Machines() {
           <div className="d-flex gap-2 mb-3">
             <input className="form-control form-control-lg" name="q" value={filters.q} onChange={change}
               placeholder="Brand or model" aria-label="Search brand or model" />
+            <VoiceSearch onResult={handleVoice} />
             <button className="btn px-4 fw-semibold" style={{ background: "var(--ih-amber)" }}>Search</button>
             <button type="button" className="btn btn-outline-secondary" onClick={handleClear}>Clear</button>
           </div>
