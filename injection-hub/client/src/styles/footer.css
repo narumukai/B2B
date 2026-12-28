@@ -1,0 +1,87 @@
+.site-footer {
+  background: #17232e;
+  color: #c3ccd5;
+  padding: 40px 24px 20px;
+}
+
+.footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.footer-main {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 32px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid #3a4754;
+}
+
+.footer-about {
+  max-width: 620px;
+}
+
+.footer-brand {
+  margin: 0 0 12px;
+  color: #fff;
+  font-size: 1.5rem;
+}
+
+.footer-about p {
+  margin: 0 0 14px;
+  line-height: 1.7;
+}
+
+.footer-follow {
+  margin: 0 0 16px;
+  color: #fff;
+  font-size: 1rem;
+}
+
+.footer-social {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-social a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #fff;
+}
+
+.footer-social a:hover {
+  opacity: 0.85;
+}
+
+.footer-social a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px 30px;
+  margin-top: 16px;
+  font-size: 0.875rem;
+}
+
+.footer-bottom a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  .footer-bottom {
+    justify-content: flex-start;
+  }
+}

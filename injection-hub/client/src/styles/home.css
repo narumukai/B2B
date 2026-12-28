@@ -82,3 +82,12 @@ h1, h2, h3 { font-family: var(--ih-display); font-weight: 700; }
 .ih .ih-split .ih-btn { margin-top: auto; }
 .ih .ih-sell-steps { margin: 0; padding-left: 20px; }
 .ih .ih-sell-steps li { margin-bottom: 12px; }
+
+.ih-hero h1 {
+  max-width: 900px;
+  margin: 0 auto 16px;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+}

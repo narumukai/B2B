@@ -1,9 +1,7 @@
 import { NavLink, Link, useLocation } from "react-router-dom";
 
 const links = [
-  { to: "/", label: "Home" },
   { to: "/machines", label: "Machines" },
-  { to: "/services", label: "Services" },
   { to: "/about", label: "About" },
 ];
 
@@ -29,7 +27,7 @@ export default function Navbar() {
 
         {/* key: பேஜ் மாறினதும் mobile menu மூடிக்கும் */}
         <div key={pathname} className="collapse navbar-collapse order-lg-2" id="mainNav">
-          <ul className="navbar-nav ms-auto">
+          <ul className="navbar-nav ms-lg-4 me-auto">
             {links.map((l) => (
               <li className="nav-item" key={l.to}>
                 <NavLink end={l.to === "/"} className="nav-link" to={l.to}>
