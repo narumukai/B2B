@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "../styles/home.css";
+import BeforeAfterVideo from "../components/BeforeAfterVideo";
 
 const RANGES = [
   { label: "Up to 150 ton", query: "max=150" },
@@ -15,18 +16,18 @@ const STEPS = [
 ];
 
 export default function Home() {
-  const [range, setRange] = useState(RANGES[0]);
+  const [range, setRange] = useState(null);
 
   return (
     <div className="ih">
       <section className="ih-hero">
         <div className="ih-wrap ih-split-head">
-          <h1>Buy or sell used injection moulding machines</h1>
+          <h1>India's Marketplace for Used Injection Moulding Machines</h1>
         </div>
 
         <div className="ih-wrap ih-split">
           <div className="ih-panel">
-            <h2>I want to buy a machine</h2>
+            <h2>Buy Machines</h2>
             <p>Choose your tonnage to see matching machines.</p>
             <div className="ih-tons">
               {RANGES.map((r) => (
@@ -35,13 +36,13 @@ export default function Home() {
                 </button>
               ))}
             </div>
-            <a className="ih-btn" href={`/machines?${range.query}`}>
-              Show {range.label.toLowerCase()} machines
+            <a className="ih-btn" href={range ? `/machines?${range.query}` : "/machines"}>
+              {range ? `Show ${range.label.toLowerCase()} machines` : "Show all machines"}
             </a>
           </div>
 
           <div className="ih-panel">
-            <h2>I want to sell my machine</h2>
+            <h2>Sell Machines</h2>
             <ol className="ih-sell-steps">
               {STEPS.map(([title, text]) => (
                 <li key={title}>
@@ -50,10 +51,12 @@ export default function Home() {
                 </li>
               ))}
             </ol>
-            <a className="ih-btn" href="/sell">Sell your machine</a>
+            <a className="ih-btn" href="/sell">List your machine</a>
           </div>
         </div>
       </section>
+
+      <BeforeAfterVideo />
     </div>
   );
 }
