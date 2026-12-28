@@ -67,11 +67,11 @@ export default function Machines() {
         <h2 className="mb-3">Machines for sale</h2>
 
         <form className="card card-body shadow-sm mb-4" onSubmit={handleSearch}>
-          <div className="d-flex gap-2 mb-3">
-            <input className="form-control form-control-lg" name="q" value={filters.q} onChange={change}
+          <div className="d-flex flex-wrap gap-2 mb-3">
+            <input className="form-control form-control-lg col-12 col-sm" name="q" value={filters.q} onChange={change}
               placeholder="Brand or model" aria-label="Search brand or model" />
             <VoiceSearch onResult={handleVoice} />
-            <button className="btn px-4 fw-semibold" style={{ background: "var(--ih-amber)" }}>Search</button>
+            <button className="btn px-4 fw-semibold flex-grow-1 flex-sm-grow-0" style={{ background: "var(--ih-amber)" }}>Search</button>
             <button type="button" className="btn btn-outline-secondary" onClick={handleClear}>Clear</button>
           </div>
 
