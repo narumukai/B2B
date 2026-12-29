@@ -7,6 +7,14 @@ const VIDEO_NAMES = ["Injection", "Hydraulic", "Clamping"];
 // title, badge-ல ஏற்கனவே தெரியும் specs
 const HIDDEN_TAGS = ["Make", "Brand", "Model", "Machine Capacity", "Clamping Force"];
 
+// "Type" value-ஐ பார்த்து தெளிவான label
+const labelFor = (key, value) => {
+  if (key !== "Type") return key;
+  if (/toggle|hydraulic/i.test(value)) return "Clamping Type";
+  if (/rotary|vertical|horizontal|sliding/i.test(value)) return "Machine Type";
+  return key;
+};
+
 export default function MachineCard({ machine }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -107,7 +115,6 @@ export default function MachineCard({ machine }) {
         <h5 className="card-title fs-4 mb-2">
           <Link to={`/machines/${slug}`} className="text-reset">{title}</Link>
         </h5>
-        {/* இதை மட்டும் புதுசா சேருங்க */}
         {machine.state && (
           <p className="text-muted mb-2">📍 {machine.city}, {machine.state}</p>
         )}
@@ -120,7 +127,7 @@ export default function MachineCard({ machine }) {
             <tbody>
               {allRows.map(([k, v]) => (
                 <tr key={k}>
-                  <th scope="row">{k}</th>
+                  <th scope="row">{labelFor(k, v)}</th>
                   <td>{v}</td>
                 </tr>
               ))}
@@ -130,7 +137,7 @@ export default function MachineCard({ machine }) {
           <div className="d-flex flex-wrap gap-2 mb-2">
             {tags.map(([k, v]) => (
               <span key={k} className="px-2 py-1 rounded" style={{ background: "var(--ih-enamel)" }}>
-                {k}: <strong>{v}</strong>
+                {labelFor(k, v)}: <strong>{v}</strong>
               </span>
             ))}
           </div>
