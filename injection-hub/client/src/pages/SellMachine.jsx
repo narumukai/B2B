@@ -3,6 +3,7 @@ import { parseSpecs } from "../utils/parseSpecs.js";
 import { submitMachine } from "../services/api.js";
 import "../styles/sell.css";
 import HelpVideoLink from "../components/HelpVideoLink";
+import PinLocation, { EMPTY_LOCATION } from "../components/PinLocation";
 
 const MAX_PHOTO_MB = 5;
 const MAX_VIDEO_MB = 50;
@@ -62,6 +63,7 @@ const Star = () => <span className="text-danger"> *</span>;
 export default function SellMachine() {
   const [text, setText] = useState("");
   const [edits, setEdits] = useState({}); // seller type செய்த values
+  const [location, setLocation] = useState(EMPTY_LOCATION);
   const [sellerType, setSellerType] = useState("");
   const [sellerId, setSellerId] = useState("");
   const [panDetails, setPanDetails] = useState(EMPTY_PAN_DETAILS);
@@ -82,11 +84,16 @@ export default function SellMachine() {
   // Individual owner, அல்லது PAN கொடுக்கும் broker
   const needsPan =
     sellerType === "individual" || (sellerType === "broker" && PAN_PATTERN.test(sellerId));
+  const BRANDS = ["Dongshin", "Donshin", "Haitian", "Toshiba", "L&T", "Ferromatik", "Windsor", "JSW", "Engel", "Arburg"];
+  const textBrand =
+    BRANDS.find((b) => text.toLowerCase().includes(b.toLowerCase())) ?? "";
+  const textTonnage =
+    text.match(/\b(\d{2,4})\s*(?:T|Tons?|Tonnes?)\b/i)?.[1] ?? "";
 
   const values = {
-    brand: edits.brand ?? capitalize(parsed.brand),
+    brand: edits.brand ?? (capitalize(parsed.brand) || textBrand),
     model: edits.model ?? parsed.model,
-    tonnage: edits.tonnage ?? parsed.tonnage,
+    tonnage: edits.tonnage ?? (parsed.tonnage || textTonnage),
   };
 
   const setField = (name, value) => setEdits((prev) => ({ ...prev, [name]: value }));
@@ -109,6 +116,8 @@ export default function SellMachine() {
     if (rows.length < 3) return fail("At least 3 spec lines are required (in Key: Value format)");
     if (!String(values.brand).trim() || !(Number(values.tonnage) > 0))
       return fail("Please enter Brand and Tonnage");
+    if (location.pincode.length !== 6 || !location.city.trim() || !location.state)
+      return fail("Please enter the machine location (PIN code)");
     if (!seller) return fail("Please choose Company, Individual owner or Broker");
     const idFields = readSellerId(sellerType, sellerId);
     if (!idFields) return fail(seller.error);
@@ -126,6 +135,7 @@ export default function SellMachine() {
         title: parsed.title,
         specs: parsed.specs,
         ...values,
+        ...location,
         sellerType,
         ...idFields,
         ...(needsPan && { ...panDetails, panName: panDetails.panName.trim() }),
@@ -139,6 +149,7 @@ export default function SellMachine() {
       });
       setText("");
       setEdits({});
+      setLocation(EMPTY_LOCATION);
       setSellerType("");
       setSellerId("");
       setPanDetails(EMPTY_PAN_DETAILS);
@@ -179,8 +190,11 @@ export default function SellMachine() {
           <div className="row">
             {FIELDS.map((f) => (
               <div className="col-md-4 mb-3" key={f.name}>
-                <label className="form-label">{f.label}{f.required && <Star />}</label>
+                <label className="form-label" htmlFor={f.name}>
+                  {f.label}{f.required && <Star />}
+                </label>
                 <input
+                  id={f.name}
                   type={f.type}
                   className="form-control"
                   value={values[f.name]}
@@ -191,9 +205,11 @@ export default function SellMachine() {
           </div>
         )}
 
+        <PinLocation value={location} onChange={setLocation} />
+
         {rows.length > 0 && (
           <>
-            <h5>{parsed.title}</h5>
+            <h5 className="mt-3">{parsed.title}</h5>
             <dl className="sell-specs">
               {rows.map(([key, value]) => (
                 <div key={key}>

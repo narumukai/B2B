@@ -107,6 +107,10 @@ export default function MachineCard({ machine }) {
         <h5 className="card-title fs-4 mb-2">
           <Link to={`/machines/${slug}`} className="text-reset">{title}</Link>
         </h5>
+        {/* இதை மட்டும் புதுசா சேருங்க */}
+        {machine.state && (
+          <p className="text-muted mb-2">📍 {machine.city}, {machine.state}</p>
+        )}
         {machine.sellerVerified && (
           <span className="badge bg-success mb-2 align-self-start">✔ Verified seller</span>
         )}

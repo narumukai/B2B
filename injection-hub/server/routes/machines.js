@@ -44,7 +44,7 @@ const isApproved = (m) => (m.status ?? "approved") === "approved";
 // seller விவரங்களை public response-இல் மறைக்க
 const publicView = ({
   sellerPhone, sellerType, gstNumber, panNumber,
-  panName, panDob, panConsent, panConsentAt, ...rest
+  panName, panDob, panConsent, panConsentAt, pincode, ...rest
 }) => rest;
 
 const GST_PATTERN = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
@@ -61,7 +61,7 @@ const requireAdmin = (req, res, next) => {
 
 // GET /api/machines?q=haitian&brand=&minTon=100&maxTon=300  (PUBLIC – approved மட்டும்)
 router.get("/", safe(async (req, res) => {
-  const { q, brand, minTon, maxTon } = req.query;
+  const { q, brand, minTon, maxTon, state } = req.query;
   let list = (await allMachines()).filter(isApproved);
 
   if (q) {
@@ -72,6 +72,7 @@ router.get("/", safe(async (req, res) => {
   if (brand) list = list.filter((m) => fuzzyMatch(String(brand), m.brand || ""));
   if (minTon) list = list.filter((m) => m.tonnage >= Number(minTon));
   if (maxTon) list = list.filter((m) => m.tonnage <= Number(maxTon));
+  if (state) list = list.filter((m) => m.state === state);
 
   res.json(list.map(publicView));
 }));
@@ -147,7 +148,14 @@ router.post("/", requireAuth, (req, res) => {
     const tonnage = Number(req.body.tonnage) || undefined;
     const year = Number(req.body.year) || undefined;
     const price = Number(req.body.price) || undefined;
-    const location = String(req.body.location || "").trim().slice(0, 80);
+    const city = String(req.body.city || "").trim().slice(0, 80);
+    const state = String(req.body.state || "").trim().slice(0, 60);
+    const pincode = String(req.body.pincode || "").trim();
+
+    if (!city || !state || !/^[1-9]\d{5}$/.test(pincode)) {
+      cleanup();
+      return res.status(400).json({ message: "Machine location (PIN code) is required" });
+    }
     const condition = String(req.body.condition || "").slice(0, 30);
 
     const saved = [];
@@ -155,29 +163,32 @@ router.post("/", requireAuth, (req, res) => {
       // ஒவ்வொன்றாக upload; தோல்வியானால் ஏற்கனவே ஏறியவற்றை நீக்கும்
       for (const f of [...photos, ...videos]) saved.push(await saveMedia(f));
 
-    const machine = {
-      id: Date.now(),
-      title: String(title).slice(0, 150),
-      specs,
-      brand,
-      model,
-      tonnage,
-      condition,
-      photos: saved.slice(0, photos.length),
-      videos: saved.slice(photos.length),
-      sellerPhone: req.user.phone,
-      sellerType,
-      gstNumber: hasGst ? gstNumber : undefined,
-      panNumber: hasPan ? panNumber : undefined,
-      panName: hasPan ? panName : undefined,
-      panDob: hasPan ? panDob : undefined,
-      panConsent: hasPan ? true : undefined,
-      panConsentAt: hasPan ? new Date().toISOString() : undefined,
-      status: "pending",
-      createdAt: new Date().toISOString(),
-    };
-    await addUpload(machine);
-    res.status(201).json(publicView(machine));
+      const machine = {
+        id: Date.now(),
+        title: String(title).slice(0, 150),
+        specs,
+        brand,
+        model,
+        tonnage,
+        city,
+        state,
+        pincode,
+        condition,
+        photos: saved.slice(0, photos.length),
+        videos: saved.slice(photos.length),
+        sellerPhone: req.user.phone,
+        sellerType,
+        gstNumber: hasGst ? gstNumber : undefined,
+        panNumber: hasPan ? panNumber : undefined,
+        panName: hasPan ? panName : undefined,
+        panDob: hasPan ? panDob : undefined,
+        panConsent: hasPan ? true : undefined,
+        panConsentAt: hasPan ? new Date().toISOString() : undefined,
+        status: "pending",
+        createdAt: new Date().toISOString(),
+      };
+      await addUpload(machine);
+      res.status(201).json(publicView(machine));
     } catch (e) {
       console.error("Upload failed:", e.message);
       await Promise.all(saved.map(deleteMedia));

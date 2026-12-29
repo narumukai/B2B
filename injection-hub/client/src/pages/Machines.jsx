@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { getApprovedMachines } from "../services/api.js";
 import MachineCard from "../components/MachineCard.jsx";
 import VoiceSearch from "../components/VoiceSearch";
+import { STATES } from "../components/PinLocation";
 
-
-const emptyFilters = { q: "", brand: "", minTon: "", maxTon: "" };
+const emptyFilters = { q: "", brand: "", minTon: "", maxTon: "", state: "" };
 
 const RANGES = [
   { label: "All", minTon: "", maxTon: "" },
@@ -50,6 +50,13 @@ export default function Machines() {
     setFilters(next);
     load(next);
   };
+
+  const pickState = (e) => {
+    const next = { ...filters, state: e.target.value };
+    setFilters(next);
+    load(next);
+  };
+
   const handleVoice = (text) => {
     const next = { ...filters, q: text };
     setFilters(next);
@@ -70,6 +77,13 @@ export default function Machines() {
           <div className="d-flex flex-wrap gap-2 mb-3">
             <input className="form-control form-control-lg col-12 col-sm" name="q" value={filters.q} onChange={change}
               placeholder="Brand or model" aria-label="Search brand or model" />
+            <div className="col-12 col-md-3">
+              <select className="form-select form-select-lg" value={filters.state} onChange={pickState}
+                aria-label="Filter by state">
+                <option value="">All states</option>
+                {STATES.map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </div>
             <VoiceSearch onResult={handleVoice} />
             <button className="btn px-4 fw-semibold flex-grow-1 flex-sm-grow-0" style={{ background: "var(--ih-amber)" }}>Search</button>
             <button type="button" className="btn btn-outline-secondary" onClick={handleClear}>Clear</button>

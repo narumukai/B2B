@@ -40,7 +40,11 @@ export default function PhoneVerify({ onVerified }) {
       const { token } = await verifyOtp(phone, otp);
       localStorage.setItem("authToken", token);
       onVerified?.();
-      navigate(location.state?.from || "/machines", { replace: true });
+      const next =
+        role === "seller" ? "/sell"
+          : from && from !== "/" ? location.state.from
+            : "/machines";
+      navigate(next, { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -87,7 +91,7 @@ export default function PhoneVerify({ onVerified }) {
               <form onSubmit={handleVerify}>
                 <p className="small">OTP sent to: +91 {phone}
                   <button type="button" className="btn btn-link btn-sm"
-                    onClick={() => { setStep("phone"); setOtp(""); }}>மாற்று</button>
+                    onClick={() => { setStep("phone"); setOtp(""); }}>Change</button>
                 </p>
                 <input type="text" className="form-control text-center fs-4 mb-3"
                   maxLength={6} inputMode="numeric" placeholder="______"

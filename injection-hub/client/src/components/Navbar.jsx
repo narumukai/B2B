@@ -1,25 +1,42 @@
-import { NavLink, Link, useLocation } from "react-router-dom";
+import { NavLink, Link, useLocation, useNavigate } from "react-router-dom";
 
 const links = [
   { to: "/machines", label: "Machines" },
   { to: "/about", label: "About" },
 ];
 
+// LOGIN_PATH: App.jsx-ல் PhoneVerify route-ன் path
+const AUTH_KEY = "authToken";
+const LOGIN_PATH = "/verify";
+
 export default function Navbar() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const loggedIn = !!localStorage.getItem(AUTH_KEY);
+  const showSell = pathname !== "/" && pathname !== "/sell";
+  const authClass = `btn btn-outline-dark btn-sm order-lg-3 ${showSell ? "ms-2" : "ms-auto ms-lg-3"}`;
+
+  const logout = () => {
+    localStorage.removeItem(AUTH_KEY);
+    navigate("/");
+  };
 
   return (
     <nav className="navbar navbar-expand-lg site-nav sticky-top">
       <div className="container">
         <Link className="navbar-brand brand-mark" to="/">Injection Hub</Link>
 
-        {pathname !== "/" && pathname !== "/sell" && (
+        {showSell && (
           <Link className="btn nav-sell ms-auto ms-lg-3 order-lg-3" to="/sell">
             Sell<span className="d-none d-sm-inline"> your machine</span>
           </Link>
         )}
 
-        <button className={`navbar-toggler ${pathname === "/" || pathname === "/sell" ? "ms-auto" : "ms-2"}`} type="button"
+        {loggedIn && (
+          <button type="button" className={authClass} onClick={logout}>Logout</button>
+        )}
+
+        <button className="navbar-toggler ms-2" type="button"
           data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav"
           aria-expanded="false" aria-label="Toggle menu">
           <span className="navbar-toggler-icon" />

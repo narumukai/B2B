@@ -23,3 +23,22 @@ body {
 .site-nav { padding-block: 12px; }
 .app-main .page-section { padding-top: 24px !important; margin-top: 0 !important; }
 
+.site-nav .btn-outline-dark {
+  --bs-btn-color: #115e56;
+  --bs-btn-border-color: #115e56;
+  --bs-btn-hover-bg: #115e56;
+  --bs-btn-hover-border-color: #115e56;
+  --bs-btn-active-bg: #115e56;
+  --bs-btn-active-border-color: #115e56;
+}
+.btn-group .btn-outline-primary {
+  color: #115e56;
+  border-color: #115e56;
+}
+
+.btn-group .btn-outline-primary:hover,
+.btn-group .btn-outline-primary:active {
+  background-color: #115e56;
+  border-color: #115e56;
+  color: #fff;
+}
