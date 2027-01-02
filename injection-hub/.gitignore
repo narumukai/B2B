@@ -3,3 +3,4 @@ dist
 .env
 server/data/uploads.json
 server/uploads/
+server/data/problems.json

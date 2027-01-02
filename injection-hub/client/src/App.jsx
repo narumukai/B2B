@@ -10,6 +10,7 @@ import SellMachine from "./pages/SellMachine.jsx";
 import PhoneVerify from "./pages/PhoneVerify.jsx";
 import Admin from "./pages/Admin.jsx";
 import MachineDetail from "./pages/MachineDetail.jsx";
+import Help from "./components/Help.jsx";
 
 export default function App() {
   return (
@@ -35,6 +36,7 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
+      <Help />
     </div>
   );
 }

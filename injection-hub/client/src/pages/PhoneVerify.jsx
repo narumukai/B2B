@@ -11,7 +11,7 @@ export default function PhoneVerify({ onVerified }) {
   const [otp, setOtp] = useState("");
   const location = useLocation();
   const from = location.state?.from?.pathname || location.state?.from || "";
-  const [role, setRole] = useState(from === "/sell" ? "seller" : "buyer");
+  const role = from === "/sell" ? "seller" : "buyer";
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -66,14 +66,7 @@ export default function PhoneVerify({ onVerified }) {
 
             {step === "phone" ? (
               <form onSubmit={handleSend}>
-                <div className="btn-group w-100 mb-3">
-                  <button type="button"
-                    className={`btn ${role === "buyer" ? "btn-primary" : "btn-outline-primary"}`}
-                    onClick={() => setRole("buyer")}>Buyer</button>
-                  <button type="button"
-                    className={`btn ${role === "seller" ? "btn-primary" : "btn-outline-primary"}`}
-                    onClick={() => setRole("seller")}>Seller</button>
-                </div>
+                <h3 className="mb-1">Verify your mobile number</h3>
 
                 <label className="form-label">Mobile Number</label>
                 <div className="input-group mb-3">
