@@ -12,7 +12,7 @@ router.post("/send-otp", async (req, res) => {
     return res.status(400).json({ message: "சரியான மொபைல் நம்பர் கொடுங்கள்" });
   }
   if (Date.now() - (lastSent.get(phone) || 0) < 30 * 1000) {
-    return res.status(429).json({ message: "30 வினாடி கழித்து மீண்டும் முயற்சிக்கவும்" });
+    return res.status(429).json({ message: "Please try again after 30 seconds." });
   }
   const otp = String(Math.floor(100000 + Math.random() * 900000));
   otpStore.set(phone, {

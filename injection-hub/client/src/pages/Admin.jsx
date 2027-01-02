@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { getPendingMachines, approveMachine, deleteMachine, FILE_BASE } from "../services/api.js";
+import Problems from "../components/Problems.jsx";
 
 const GST_URL = "https://services.gst.gov.in/services/searchtp";
 const PAN_URL = "https://eportal.incometax.gov.in/iec/foservices/#/pre-login/verifyYourPAN/";
@@ -53,6 +54,7 @@ export default function Admin() {
         <button className="btn btn-primary" onClick={load}>Load</button>
       </div>
       {error && <div className="alert alert-danger">{error}</div>}
+      {list && <Problems adminKey={key} />}
       {list?.length === 0 && <p>No pending machines.</p>}
 
       {list?.map((m) => (
