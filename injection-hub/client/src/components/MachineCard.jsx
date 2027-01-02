@@ -1,6 +1,6 @@
-import { useState } from "react";
 import { notifyView, FILE_BASE } from "../services/api.js";
 import { useNavigate, useLocation, Link } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
 
 // SellMachine page-ல videos அனுப்பும் அதே வரிசை
 const VIDEO_NAMES = ["Injection", "Hydraulic", "Clamping"];
@@ -23,6 +23,8 @@ export default function MachineCard({ machine }) {
   const [error, setError] = useState("");
   const [index, setIndex] = useState(0);
   const [showAll, setShowAll] = useState(false);
+  const cardRef = useRef(null);
+  const revealKey = "revealMachineId";
 
   const title = machine.title || `${machine.brand} ${machine.model || ""}`;
   const slug = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${machine.id}`;
@@ -52,7 +54,10 @@ export default function MachineCard({ machine }) {
   const current = media[index] || media[0];
 
   const handleContact = async () => {
-    const goToVerify = () => navigate("/verify", { state: { from: location.pathname } });
+    const goToVerify = () => {
+      sessionStorage.setItem(revealKey, String(machine.id));
+      navigate("/verify", { state: { from: location.pathname } });
+    };
     if (!localStorage.getItem("authToken")) return goToVerify();
     setError("");
     setLoading(true);
@@ -60,17 +65,28 @@ export default function MachineCard({ machine }) {
       const data = await notifyView(machine.id);
       setContact(data.contact || data);
     } catch (e) {
-      if (e.status === 401) goToVerify();
-      else setError(e.message);
+      if (e.status === 401) {
+        localStorage.removeItem("authToken"); // காலாவதியான token
+        goToVerify();
+      } else setError(e.message);
     } finally {
       setLoading(false);
     }
   };
 
+  // OTP முடிந்து திரும்பியதும், click செய்த மிஷினின் நம்பரைக் காட்டும்
+  useEffect(() => {
+    if (sessionStorage.getItem(revealKey) !== String(machine.id)) return;
+    sessionStorage.removeItem(revealKey);
+    if (!localStorage.getItem("authToken")) return; // OTP போடாமல் திரும்பினால்
+    cardRef.current?.scrollIntoView({ block: "center" });
+    handleContact();
+  }, []);
+
   const mediaStyle = { display: "block", width: "100%", aspectRatio: "4 / 3" };
 
   return (
-    <div className="card h-100 shadow-sm overflow-hidden p-0">
+    <div ref={cardRef} className="card h-100 shadow-sm overflow-hidden p-0">
       <div className="position-relative">
         {current &&
           (current.video ? (
