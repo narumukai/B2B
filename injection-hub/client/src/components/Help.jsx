@@ -31,8 +31,13 @@ export default function Help() {
           {note && <small>{note}</small>}
         </form>
       )}
-      <button className="btn btn-warning rounded-circle fs-4 shadow" aria-label="Help"
-        onClick={() => setOpen(!open)}>🎧</button>
+      <button type="button" aria-label="Help" aria-expanded={open}
+        className="btn btn-warning rounded-circle shadow d-flex flex-column align-items-center justify-content-center p-0"
+        style={{ width: 64, height: 64, lineHeight: 1 }}
+        onClick={() => setOpen(!open)}>
+        <span className="fs-4" aria-hidden="true">🎧</span>
+        <span className="fw-bold" style={{ fontSize: 12 }}>Help</span>
+      </button>
     </div>
   );
 }
